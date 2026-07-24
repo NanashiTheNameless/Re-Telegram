@@ -47,7 +47,9 @@ jobs:
             gh release create nightly \
               --title "Nightly" \
               --notes "Automated nightly builds. Updated on each run." \
-              --prerelease
+              --latest
+          else
+            gh release edit nightly --latest --prerelease=false
           fi
           release_id="$(gh api "repos/${{ github.repository }}/releases/tags/nightly" --jq '.id')"
           echo "id=$release_id" >> "$GITHUB_OUTPUT"
@@ -61,7 +63,7 @@ jobs:
           asset_path: ${{ steps.apks.outputs.debug }}
           asset_name: ReTelegram-debug-nightly-$$.apk
           asset_content_type: application/vnd.android.package-archive
-          max_releases: 7
+          max_releases: 1
 
       - name: Upload Release APK to nightly release
         uses: NanashiTheNameless/deploy-nightly@master
@@ -71,4 +73,4 @@ jobs:
           asset_path: ${{ steps.apks.outputs.release }}
           asset_name: ReTelegram-release-nightly-$$.apk
           asset_content_type: application/vnd.android.package-archive
-          max_releases: 7
+          max_releases: 1
